@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админка | VC.LAB3D</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f6f8; padding: 20px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #ff6600; text-align: center; }
+        input, textarea, button { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; font-size: 16px; }
+        button { background: #ff6600; color: white; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #e65c00; }
+        .status { text-align: center; font-weight: bold; margin-top: 15px; }
+        .success { color: green; }
+        .error { color: red; }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #666; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Добавить товар</h1>
+        
+        <label>Название товара:</label>
+        <input type="text" id="prod-name" placeholder="Органайзер для очков">
+        
+        <label>Описание:</label>
+        <textarea id="prod-desc" rows="2" placeholder="Синий цвет, кастом..."></textarea>
+        
+        <label>Цена (в евро):</label>
+        <input type="number" id="prod-price" placeholder="15.00" step="0.01">
+        
+        <label>Фотография (выбери файл):</label>
+        <input type="file" id="prod-image" accept="image/*">
+        
+        <button onclick="uploadProduct()">Загрузить товар</button>
+        <div id="status-msg" class="status"></div>
+        <a href="index.html" class="back-link">← Вернуться на сайт</a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://bywgcvpagkuonkanxvzp.supabase.co'; 
+        const SUPABASE_ANON_KEY = 'sb_publishable_io4zvTG0gD8yfuK12eLtTA_ha7pso9p';
+        
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function uploadProduct() {
+            const name = document.getElementById('prod-name').value.trim();
+            const desc = document.getElementById('prod-desc').value.trim();
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const fileInput = document.getElementById('prod-image');
+            const statusMsg = document.getElementById('status-msg');
+
+            if (!name || !price || fileInput.files.length === 0) {
+                statusMsg.innerText = 'Заполните название, цену и выберите фото!';
+                statusMsg.className = 'status error';
+                return;
+            }
+
+            statusMsg.innerText = 'Загрузка фото...';
+            statusMsg.className = 'status';
+
+            const file = fileInput.files[0];
+            // Генерируем уникальное имя файла, чтобы они не перезаписывали друг друга
+            const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
+
+            // 1. Загружаем фото в Storage
+            const { data: uploadData, error: uploadError } = await supabaseClient
+                .storage
+                .from('products')
+                .upload(fileName, file);
+
+            if (uploadError) {
+                statusMsg.innerText = 'Ошибка загрузки фото: ' + uploadError.message;
+                statusMsg.className = 'status error';
+                console.error(uploadError);
+                return;
+            }
+
+            // 2. Получаем публичную ссылку на фото
+            const { data: urlData } = supabaseClient
+                .storage
+                .from('products')
+                .getPublicUrl(fileName);
+
+            const publicUrl = urlData.publicUrl;
+
+            // 3. Сохраняем товар в базу данных
+            statusMsg.innerText = 'Сохранение товара...';
+            const { error: dbError } = await supabaseClient
+                .from('products')
+                .insert({
+                    name: name,
+                    description: desc,
+                    price: price,
+                    image_url: publicUrl
+                });
+
+            if (dbError) {
+                statusMsg.innerText = 'Ошибка базы данных: ' + dbError.message;
+                statusMsg.className = 'status error';
+                console.error(dbError);
+            } else {
+                statusMsg.innerText = 'Товар успешно добавлен!';
+                statusMsg.className = 'status success';
+                // Очищаем форму
+                document.getElementById('prod-name').value = '';
+                document.getElementById('prod-desc').value = '';
+                document.getElementById('prod-price').value = '';
+                document.getElementById('prod-image').value = '';
+            }
+        }
+    </script>
+</body>
+</html>
