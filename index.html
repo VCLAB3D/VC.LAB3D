@@ -6,7 +6,7 @@
     <title>VC.LAB3D | Custom 3D Printing</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #f8f9fa; margin: 0; padding: 0; color: #333; }
+        body { font-family: 'Montserrat', sans-serif; background: #000; margin: 0; padding: 0; color: #fff; }
         
         /* Красивый баннер с логотипом */
         .hero { 
@@ -14,17 +14,17 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            background: #000; /* Черный фон, чтобы сливался с логотипом */
+            background: #000;
             position: relative; 
             padding: 20px 0;
             box-sizing: border-box;
         }
         .hero img { 
             width: 100%; 
-            max-width: 800px; /* Ограничиваем максимальную ширину, чтобы не растягивался */
+            max-width: 800px;
             height: auto; 
-            max-height: 60vh; /* Ограничиваем высоту */
-            object-fit: contain; /* Картинка вписывается целиком, без обрезки */
+            max-height: 60vh;
+            object-fit: contain;
             display: block;
         }
         
@@ -49,35 +49,38 @@
 
         .title-section { text-align: center; padding: 30px 20px; }
         .title-section h1 { color: #ff6600; margin: 0; font-size: 32px; letter-spacing: 1px; }
-        .title-section p { color: #666; font-size: 16px; margin-top: 10px; }
+        .title-section p { color: #aaa; font-size: 16px; margin-top: 10px; }
 
         /* Сетка товаров */
         .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto 50px auto; padding: 0 20px; }
-        .card { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); text-align: center; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s; }
-        .card:hover { transform: translateY(-5px); }
-        .card img { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; background: #f0f0f0; }
-        .card h3 { margin: 10px 0; font-size: 18px; }
-        .card p { color: #666; font-size: 13px; flex-grow: 1; line-height: 1.4; }
-        .card .price { font-size: 22px; font-weight: 700; color: #333; margin: 15px 0; }
+        .card { background: #1a1a1a; padding: 20px; border-radius: 16px; box-shadow: 0 6px 20px rgba(255,255,255,0.05); text-align: center; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s; border: 1px solid #333; }
+        .card:hover { transform: translateY(-5px); border-color: #ff6600; }
+        .card img { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; background: #222; }
+        .card h3 { margin: 10px 0; font-size: 18px; color: #fff; }
+        .card p { color: #aaa; font-size: 13px; flex-grow: 1; line-height: 1.4; }
+        .card .price { font-size: 22px; font-weight: 700; color: #ff6600; margin: 15px 0; }
         .card button { background: #ff6600; color: white; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 15px; width: 100%; transition: background 0.2s; font-family: inherit; }
         .card button:hover { background: #e65c00; }
 
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(3px); }
-        .modal-content { background: white; padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .modal-content h2 { margin-top: 0; color: #333; font-size: 20px; }
-        .modal-content input, .modal-content textarea { width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; font-family: inherit; font-size: 14px; background: #fafafa; }
-        .modal-content input:focus, .modal-content textarea:focus { outline: none; border-color: #ff6600; background: white; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); }
+        .modal-content { background: #1a1a1a; padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #333; }
+        .modal-content h2 { margin-top: 0; color: #fff; font-size: 20px; }
+        .modal-content input, .modal-content textarea { width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #444; border-radius: 10px; box-sizing: border-box; font-family: inherit; font-size: 14px; background: #222; color: #fff; }
+        .modal-content input:focus, .modal-content textarea:focus { outline: none; border-color: #ff6600; background: #111; }
         
         .modal-buttons { display: flex; gap: 10px; }
         .btn-submit { background: #ff6600; color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; flex: 1; font-family: inherit; }
-        .btn-cancel { background: #eee; color: #333; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; flex: 1; font-family: inherit; }
+        .btn-submit:hover { background: #e65c00; }
+        .btn-cancel { background: #333; color: #fff; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; flex: 1; font-family: inherit; }
+        .btn-cancel:hover { background: #444; }
         
-        .loading { text-align: center; font-size: 16px; color: #666; grid-column: 1 / -1; padding: 50px; }
+        .loading { text-align: center; font-size: 16px; color: #aaa; grid-column: 1 / -1; padding: 50px; }
         
-        .admin-panel { display: none; background: #fff; border: 2px solid #ff6600; padding: 25px; border-radius: 16px; max-width: 600px; margin: 20px auto 40px auto; box-shadow: 0 10px 30px rgba(255, 102, 0, 0.15); }
+        .admin-panel { display: none; background: #1a1a1a; border: 2px solid #ff6600; padding: 25px; border-radius: 16px; max-width: 600px; margin: 20px auto 40px auto; box-shadow: 0 10px 30px rgba(255, 102, 0, 0.15); }
         .admin-panel h2 { margin-top: 0; color: #ff6600; text-align: center; font-size: 20px; }
-        .admin-panel label { font-size: 13px; color: #555; display: block; margin-bottom: 5px; }
-        .admin-panel input, .admin-panel textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; font-family: inherit; background: #fafafa; }
+        .admin-panel label { font-size: 13px; color: #aaa; display: block; margin-bottom: 5px; }
+        .admin-panel input, .admin-panel textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #444; border-radius: 10px; box-sizing: border-box; font-family: inherit; background: #222; color: #fff; }
+        .admin-panel input:focus { outline: none; border-color: #ff6600; }
         .status-msg { text-align: center; font-weight: 700; margin-top: 15px; font-size: 14px; }
         .success { color: #28a745; }
         .error { color: #dc3545; }
@@ -108,7 +111,7 @@
         <input type="number" id="prod-price" placeholder="15.00" step="0.01">
         
         <label>Фотография товара</label>
-        <input type="file" id="prod-image" accept="image/*" style="background:white; padding:10px;">
+        <input type="file" id="prod-image" accept="image/*" style="background:#222; color:#fff; padding:10px; border: 1px solid #444;">
         
         <button class="btn-submit" onclick="uploadProduct()" style="width:100%; margin-top:10px;">Опубликовать товар</button>
         <div id="status-msg" class="status-msg"></div>
@@ -136,9 +139,9 @@
             <h2>Оформить заказ</h2>
             <p id="modal-product-name" style="font-weight: 700; color: #ff6600;"></p>
             <input type="hidden" id="order-product-id">
-            <label style="font-size:13px; color:#555;">Ваш Telegram:</label>
+            <label style="font-size:13px; color:#aaa;">Ваш Telegram:</label>
             <input type="text" id="telegram-input" placeholder="@username" required>
-            <label style="font-size:13px; color:#555;">Комментарий:</label>
+            <label style="font-size:13px; color:#aaa;">Комментарий:</label>
             <textarea id="note-input" rows="3" placeholder="Цвет, размер, пожелания..."></textarea>
             <div class="modal-buttons">
                 <button class="btn-cancel" onclick="closeModal()">Отмена</button>
