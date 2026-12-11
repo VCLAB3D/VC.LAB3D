@@ -8,19 +8,23 @@
     <style>
         body { font-family: 'Montserrat', sans-serif; background: #f8f9fa; margin: 0; padding: 0; color: #333; }
         
-        /* Шапка с логотипом на весь экран */
+        /* Красивый баннер с логотипом */
         .hero { 
             width: 100%; 
-            text-align: center; 
-            background: #000; /* Черный фон под логотип, так как логотип темный */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000; /* Черный фон, чтобы сливался с логотипом */
             position: relative; 
-            overflow: hidden;
+            padding: 20px 0;
+            box-sizing: border-box;
         }
         .hero img { 
             width: 100%; 
+            max-width: 800px; /* Ограничиваем максимальную ширину, чтобы не растягивался */
             height: auto; 
-            max-height: 80vh; /* Чтобы на телефоне не занимал весь экран целиком */
-            object-fit: cover; 
+            max-height: 60vh; /* Ограничиваем высоту */
+            object-fit: contain; /* Картинка вписывается целиком, без обрезки */
             display: block;
         }
         
@@ -39,6 +43,7 @@
             font-family: inherit;
             z-index: 10;
             backdrop-filter: blur(5px);
+            transition: 0.2s;
         }
         .auth-btn:hover { background: #ff6600; }
 
@@ -80,7 +85,7 @@
 </head>
 <body>
 
-    <!-- Большой баннер с логотипом -->
+    <!-- Красивый баннер с логотипом -->
     <div class="hero">
         <button id="auth-btn" class="auth-btn" onclick="toggleAuth()">Вход для админа</button>
         <img src="https://bywgcvpagkuonkanxvzp.supabase.co/storage/v1/object/public/products/logo_new.jpg" alt="VC.LAB3D">
