@@ -43,7 +43,6 @@
             cursor: pointer; font-size: 14px; transition: 0.3s; display: flex; align-items: center; gap: 8px; font-weight: 600;
         }
         .header-btn:hover { background: var(--primary); border-color: var(--primary); }
-        .badge { background: var(--primary); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 10px; margin-left: 5px; }
 
         /* Статистика */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding: 30px 40px; }
@@ -53,14 +52,12 @@
         .stat-info p { margin: 5px 0 0 0; font-size: 22px; font-weight: 800; color: #fff; }
 
         /* Основная зона */
-        .admin-content { max-width: 1400px; margin: 0 auto; padding: 0 20px 50px 20px; display: grid; grid-template-columns: 400px 1fr; gap: 30px; }
+        .admin-content { max-width: 1400px; margin: 0 auto; padding: 0 20px 50px 20px; display: grid; grid-template-columns: 450px 1fr; gap: 30px; }
         @media (max-width: 1000px) { .admin-content { grid-template-columns: 1fr; } }
 
         /* Форма (Левая колонка) */
         .form-section { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; height: fit-content; position: sticky; top: 90px; backdrop-filter: var(--glass-blur); }
-        .form-section h2 { margin-top: 0; color: #fff; font-size: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;}
-        .collapse-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; transition: 0.3s; }
-        .collapse-btn:hover { color: var(--primary); }
+        .form-section h2 { margin-top: 0; color: #fff; font-size: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
         
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
@@ -69,26 +66,47 @@
             background: rgba(255,255,255,0.03); color: #fff; font-family: inherit; font-size: 14px; transition: 0.2s;
         }
         .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); background: rgba(255,255,255,0.08); }
-        .form-group input.error, .form-group select.error, .form-group textarea.error { border-color: #dc3545; background: rgba(220, 53, 69, 0.1); }
+        .form-group input.error { border-color: #dc3545; background: rgba(220, 53, 69, 0.1); }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         
-        /* Загрузка фото */
-        .file-upload-wrapper { position: relative; overflow: hidden; display: inline-block; width: 100%; }
-        .file-upload-wrapper input[type=file] { font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-        .file-upload-btn { border: 1px dashed var(--border-color); background: rgba(255,255,255,0.02); padding: 20px; text-align: center; border-radius: 8px; color: var(--text-muted); transition: 0.2s; font-size: 14px; }
-        .file-upload-wrapper:hover .file-upload-btn { border-color: var(--primary); color: var(--primary); background: rgba(255,102,0,0.05); }
+        /* Drag & Drop загрузка */
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            transition: 0.3s;
+            background: rgba(255,255,255,0.02);
+            cursor: pointer;
+            position: relative;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(255, 102, 0, 0.05);
+        }
+        .drop-zone i { font-size: 32px; color: var(--text-muted); margin-bottom: 10px; transition: 0.3s; }
+        .drop-zone:hover i { color: var(--primary); }
+        .drop-zone p { margin: 0; font-size: 14px; color: var(--text-muted); }
+        .drop-zone input[type=file] { display: none; }
 
-        .btn-save { background: var(--primary); color: #fff; border: none; padding: 15px; border-radius: 8px; cursor: pointer; font-weight: 800; width: 100%; font-size: 16px; margin-top: 10px; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        /* Сетка миниатюр */
+        .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; margin-top: 15px; }
+        .preview-item { position: relative; width: 100%; padding-top: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); background: #000; }
+        .preview-item img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        .preview-item .main-label { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(255,102,0,0.9); color: #fff; font-size: 10px; text-align: center; font-weight: bold; padding: 3px 0; }
+        .preview-item .delete-preview { position: absolute; top: 5px; right: 5px; background: rgba(220,53,69,0.9); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .preview-item .delete-preview:hover { background: #dc3545; transform: scale(1.1); }
+        
+        .btn-save { background: var(--primary); color: #fff; border: none; padding: 15px; border-radius: 8px; cursor: pointer; font-weight: 800; width: 100%; font-size: 16px; margin-top: 15px; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px; }
         .btn-save:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,102,0,0.3); }
         .btn-save:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
 
-        /* Список товаров и заказов (Правая колонка) */
+        /* Список товаров и заказов */
         .right-column { display: flex; flex-direction: column; gap: 30px; }
         .list-section { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; backdrop-filter: var(--glass-blur); }
         .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-wrap: wrap; gap: 10px; }
         .list-header h2 { margin: 0; color: #fff; font-size: 20px; }
         
-        /* Поиск и сортировка */
         .list-controls { display: flex; gap: 10px; flex-wrap: wrap; }
         .list-search { position: relative; }
         .list-search input { padding: 8px 10px 8px 35px; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.3); color: #fff; font-family: inherit; font-size: 13px; }
@@ -107,7 +125,6 @@
         .btn-icon:hover { background: var(--primary); border-color: var(--primary); }
         .btn-icon.delete:hover { background: #dc3545; border-color: #dc3545; }
         
-        /* Бейджи */
         .status-badge { font-size: 10px; padding: 3px 8px; border-radius: 4px; font-weight: 800; text-transform: uppercase; }
         .status-active { background: rgba(40, 167, 69, 0.2); color: #28a745; }
         .status-draft { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
@@ -121,13 +138,13 @@
         .order-status-select { padding: 8px; border-radius: 6px; background: rgba(0,0,0,0.5); color: #fff; border: 1px solid var(--border-color); font-family: inherit; font-size: 12px; cursor: pointer; }
         .order-status-select option { background: #111; }
 
-        /* Всплывающие уведомления */
+        /* Уведомления */
         .toast { position: fixed; bottom: 30px; right: 30px; padding: 15px 25px; border-radius: 8px; color: white; font-weight: 700; z-index: 1000; transform: translateY(100px); opacity: 0; transition: 0.3s; display: flex; align-items: center; gap: 10px; }
         .toast.show { transform: translateY(0); opacity: 1; }
         .toast.success { background: #28a745; }
         .toast.error { background: #dc3545; }
 
-        /* Модальное окно подтверждения */
+        /* Модальное окно */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 2000; justify-content: center; align-items: center; opacity: 0; transition: 0.3s; }
         .modal-overlay.active { display: flex; opacity: 1; }
         .confirm-box { background: #111; padding: 30px; border-radius: 16px; border: 1px solid var(--border-color); max-width: 400px; text-align: center; transform: scale(0.9); transition: 0.3s; }
@@ -135,7 +152,6 @@
         .confirm-box h3 { margin-top: 0; color: #fff; }
         .confirm-box p { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
         .confirm-actions { display: flex; gap: 10px; }
-        
     </style>
 </head>
 <body>
@@ -162,10 +178,7 @@
     <div class="admin-content">
         <!-- ЛЕВАЯ КОЛОНКА: ФОРМА -->
         <div class="form-section" id="form-section">
-            <h2>
-                <span id="form-title"><i class="fas fa-plus"></i> Добавить товар</span>
-                <button class="collapse-btn" onclick="toggleForm()" title="Свернуть/Развернуть"><i class="fas fa-chevron-up" id="collapse-icon"></i></button>
-            </h2>
+            <h2><span id="form-title"><i class="fas fa-plus"></i> Добавить товар</span></h2>
             
             <div id="form-body">
                 <input type="hidden" id="edit-id">
@@ -220,7 +233,7 @@
 
                 <div class="form-group">
                     <label>Описание</label>
-                    <textarea id="prod-desc" rows="3" placeholder="Материал, цвет, особенности..."></textarea>
+                    <textarea id="prod-desc" rows="2" placeholder="Материал, цвет, особенности..."></textarea>
                 </div>
 
                 <div class="form-group">
@@ -237,11 +250,14 @@
                 </div>
                 
                 <div class="form-group">
-                    <label>Фотография товара (1 шт.)</label>
-                    <div class="file-upload-wrapper">
-                        <input type="file" id="prod-image" accept="image/*" onchange="previewImage(event)">
-                        <div class="file-upload-btn" id="file-label"><i class="fas fa-cloud-upload-alt"></i> Нажмите, чтобы выбрать файл</div>
+                    <label>Фотографии (до 10 шт.)</label>
+                    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('prod-images').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p><b>Нажмите здесь</b> или перетащите файлы</p>
+                        <p style="font-size: 12px; margin-top: 5px;">Можно выбрать сразу несколько фото</p>
+                        <input type="file" id="prod-images" accept="image/*" multiple onchange="handleFiles(event)">
                     </div>
+                    <div class="preview-grid" id="preview-grid"></div>
                 </div>
                 
                 <button class="btn-save" id="save-btn" onclick="saveProduct()"><i class="fas fa-check"></i> Опубликовать</button>
@@ -256,7 +272,7 @@
                     <h2><i class="fas fa-shopping-bag"></i> Последние заказы</h2>
                 </div>
                 <div id="admin-orders-container">
-                    <p style="color: #aaa; text-align: center; font-size: 14px;">Загрузка заказов...</p>
+                    <p style="color: #aaa; text-align: center; font-size: 14px;">Загрузка...</p>
                 </div>
             </div>
 
@@ -278,16 +294,14 @@
                     </div>
                 </div>
                 <div id="admin-products-container">
-                    <p style="color: #aaa; text-align: center; font-size: 14px;">Загрузка товаров...</p>
+                    <p style="color: #aaa; text-align: center; font-size: 14px;">Загрузка...</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Уведомления -->
     <div id="toast" class="toast"></div>
 
-    <!-- Модальное окно подтверждения -->
     <div class="modal-overlay" id="confirm-modal">
         <div class="confirm-box">
             <h3><i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i> Удаление</h3>
@@ -310,8 +324,23 @@
         let allAdminProducts = [];
         let allOrders = [];
         let deleteTargetId = null;
+        let selectedFiles = []; 
 
-        // Инициализация
+        // Drag & Drop эффекты
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('dragover'); });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            if (files.length) {
+                if (files.length + selectedFiles.length > 10) return showToast('Максимум 10 фото!', 'error');
+                selectedFiles = selectedFiles.concat(files);
+                renderPreviews();
+            }
+        });
+
         async function checkUser() {
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (!session) window.location.href = 'index.html';
@@ -320,22 +349,6 @@
 
         function logout() { supabaseClient.auth.signOut().then(() => window.location.href = 'index.html'); }
 
-        // Свернуть/Развернуть форму
-        function toggleForm() {
-            const body = document.getElementById('form-body');
-            const icon = document.getElementById('collapse-icon');
-            if (body.style.display === 'none') {
-                body.style.display = 'block';
-                icon.classList.remove('fa-chevron-down');
-                icon.classList.add('fa-chevron-up');
-            } else {
-                body.style.display = 'none';
-                icon.classList.remove('fa-chevron-up');
-                icon.classList.add('fa-chevron-down');
-            }
-        }
-
-        // Уведомления
         function showToast(msg, type) {
             const toast = document.getElementById('toast');
             toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-times-circle'}"></i> ${msg}`;
@@ -343,17 +356,42 @@
             setTimeout(() => { toast.className = 'toast'; }, 3000);
         }
 
-        // Предпросмотр фото
-        function previewImage(event) {
-            const file = event.target.files[0];
-            if (file) {
-                document.getElementById('file-label').innerHTML = `<i class="fas fa-check" style="color:#28a745;"></i> Файл выбран: ${file.name.substring(0, 15)}...`;
-                document.getElementById('file-label').style.borderColor = '#28a745';
-                document.getElementById('file-label').style.color = '#28a745';
+        function handleFiles(event) {
+            const files = Array.from(event.target.files);
+            if (files.length + selectedFiles.length > 10) {
+                return showToast('Максимум 10 фото!', 'error');
             }
+            selectedFiles = selectedFiles.concat(files);
+            renderPreviews();
+            event.target.value = ''; // Очищаем инпут, чтобы можно было выбрать те же файлы снова
         }
 
-        // Загрузка всех данных
+        function renderPreviews() {
+            const grid = document.getElementById('preview-grid');
+            grid.innerHTML = '';
+            
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = `
+                        <img src="${e.target.result}">
+                        ${index === 0 ? '<div class="main-label">Обложка</div>' : ''}
+                        <button class="delete-preview" onclick="removeFile(${index}, event)"><i class="fas fa-times"></i></button>
+                    `;
+                    grid.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeFile(index, event) {
+            event.stopPropagation();
+            selectedFiles.splice(index, 1);
+            renderPreviews();
+        }
+
         async function loadData() {
             await Promise.all([loadStats(), loadAdminProducts(), loadOrders()]);
         }
@@ -365,7 +403,6 @@
             document.getElementById('stat-orders').innerText = orderCount || 0;
         }
 
-        // ================= РАБОТА С ТОВАРАМИ =================
         async function loadAdminProducts() {
             const { data, error } = await supabaseClient.from('products').select('*').order('created_at', { ascending: false });
             if (error) return showToast('Ошибка загрузки товаров', 'error');
@@ -442,45 +479,50 @@
             const desc = document.getElementById('prod-desc').value.trim();
             const note = document.getElementById('prod-note').value.trim();
             const status = document.getElementById('prod-status').value;
-            const fileInput = document.getElementById('prod-image');
             const btn = document.getElementById('save-btn');
 
-            // Валидация
             if (!name) { nameEl.classList.add('error'); return showToast('Введите название', 'error'); }
             if (!price) { priceEl.classList.add('error'); return showToast('Введите цену', 'error'); }
             nameEl.classList.remove('error'); priceEl.classList.remove('error');
 
+            if (!id && selectedFiles.length === 0) {
+                return showToast('Выберите хотя бы одно фото!', 'error');
+            }
+
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
 
-            let imageUrl = null;
-            if (fileInput.files.length > 0) {
-                const file = fileInput.files[0];
-                const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
-                const { error: uploadError } = await supabaseClient.storage.from('products').upload(fileName, file);
-                
-                if (uploadError) {
-                    btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Сохранить';
-                    return showToast('Ошибка фото: ' + uploadError.message, 'error');
+            let uploadedUrls = [];
+            
+            if (selectedFiles.length > 0) {
+                for (let i = 0; i < selectedFiles.length; i++) {
+                    const file = selectedFiles[i];
+                    const fileName = `${Date.now()}_${i}_${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
+                    const { error: uploadError } = await supabaseClient.storage.from('products').upload(fileName, file);
+                    
+                    if (uploadError) {
+                        btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Сохранить';
+                        return showToast('Ошибка фото: ' + uploadError.message, 'error');
+                    }
+                    const { data: urlData } = supabaseClient.storage.from('products').getPublicUrl(fileName);
+                    uploadedUrls.push(urlData.publicUrl);
                 }
-                const { data: urlData } = supabaseClient.storage.from('products').getPublicUrl(fileName);
-                imageUrl = urlData.publicUrl;
             }
 
             const productData = {
                 name, description: desc, price, old_price: oldPrice, stock, category, material, tags, note, status
             };
-            if (imageUrl) productData.image_url = imageUrl;
+            
+            if (uploadedUrls.length > 0) {
+                productData.image_url = uploadedUrls[0];
+                productData.gallery = uploadedUrls;
+            }
 
             let error;
             if (id) {
                 const res = await supabaseClient.from('products').update(productData).eq('id', id);
                 error = res.error;
             } else {
-                if (!imageUrl) {
-                    btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Опубликовать';
-                    return showToast('Выберите фото!', 'error');
-                }
                 const res = await supabaseClient.from('products').insert(productData);
                 error = res.error;
             }
@@ -516,10 +558,9 @@
             document.getElementById('form-title').innerHTML = '<i class="fas fa-edit"></i> Редактировать';
             document.getElementById('save-btn').innerHTML = '<i class="fas fa-save"></i> Сохранить';
             
-            document.getElementById('file-label').innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Сменить фото';
-            document.getElementById('file-label').style.borderColor = '';
-            document.getElementById('file-label').style.color = '';
-            document.getElementById('prod-image').value = '';
+            selectedFiles = [];
+            renderPreviews();
+            document.getElementById('prod-images').value = '';
             
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -533,17 +574,15 @@
             document.getElementById('prod-tags').value = '';
             document.getElementById('prod-desc').value = '';
             document.getElementById('prod-note').value = '';
-            document.getElementById('prod-image').value = '';
+            document.getElementById('prod-images').value = '';
+            selectedFiles = [];
+            renderPreviews();
             document.getElementById('form-title').innerHTML = '<i class="fas fa-plus"></i> Добавить товар';
             document.getElementById('save-btn').innerHTML = '<i class="fas fa-check"></i> Опубликовать';
-            document.getElementById('file-label').innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Нажмите, чтобы выбрать файл';
-            document.getElementById('file-label').style.borderColor = '';
-            document.getElementById('file-label').style.color = '';
             document.getElementById('prod-name').classList.remove('error');
             document.getElementById('prod-price').classList.remove('error');
         }
 
-        // Удаление
         function askDelete(id) {
             deleteTargetId = id;
             document.getElementById('confirm-modal').classList.add('active');
@@ -560,7 +599,6 @@
             else { showToast('Товар удален', 'success'); loadData(); }
         }
 
-        // ================= РАБОТА С ЗАКАЗАМИ =================
         async function loadOrders() {
             const { data, error } = await supabaseClient.from('orders').select('*').order('created_at', { ascending: false }).limit(10);
             if (error) return;
@@ -580,9 +618,7 @@
                 const item = document.createElement('div');
                 item.className = 'order-item';
                 
-                // Ищем название товара (если удалили, пишем ID)
-                const prodName = allProducts.find(p => p.id === order.product_id)?.name || `Товар #${order.product_id}`;
-                
+                const prodName = allAdminProducts.find(p => p.id === order.product_id)?.name || `Товар #${order.product_id}`;
                 const date = new Date(order.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute:'2-digit' });
 
                 item.innerHTML = `
@@ -609,11 +645,10 @@
             else showToast('Статус обновлен', 'success');
         }
 
-        // Горячие клавиши
         document.addEventListener('keydown', function(e) {
             if ((e.ctrlKey || e.metaKey) && e.key === 's') {
                 e.preventDefault();
-                if(document.getElementById('form-body').style.display !== 'none') saveProduct();
+                saveProduct();
             }
         });
 
