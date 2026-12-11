@@ -40,7 +40,7 @@
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
-        /* Шапка с новым баннером */
+        /* Шапка с баннером */
         .hero-wrapper {
             position: relative;
             display: flex;
@@ -57,9 +57,9 @@
             max-width: 1300px;
             height: auto; 
             display: block;
-            /* Плавное растворение краев */
-            mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
-            -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+            /* Плавное растворение краев снизу (и немного сверху) */
+            mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
         }
         
         .auth-btn { 
@@ -255,8 +255,7 @@
     <!-- Новый баннер -->
     <div class="hero-wrapper">
         <a href="admin.html" class="auth-btn"><i class="fas fa-lock"></i> Админ</a>
-        <!-- ВСТАВЬ СЮДА ССЫЛКУ НА НОВУЮ КАРТИНКУ ИЗ SUPABASE -->
-        <img src="ССЫЛКА_НА_ТВОЮ_НОВУЮ_КАРТИНКУ_С_САЙТА_SUPABASE" alt="VC.LAB3D Banner">
+        <img src="https://bywgcvpagkuonkanxvzp.supabase.co/storage/v1/object/public/products/banner.jpg" alt="VC.LAB3D Banner">
     </div>
 
     <div class="main-content">
