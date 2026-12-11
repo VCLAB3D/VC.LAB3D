@@ -5,37 +5,64 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VC.LAB3D | Custom 3D Printing</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #000; margin: 0; padding: 0; color: #fff; }
+        :root {
+            --primary: #ff6600;
+            --primary-hover: #e65c00;
+            --bg-main: #000;
+            --bg-card: #111;
+            --text-main: #fff;
+            --text-muted: #aaa;
+            --border-color: #333;
+        }
+
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            background: var(--bg-main); 
+            margin: 0; 
+            padding: 0; 
+            color: var(--text-main); 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+            scroll-behavior: smooth;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-hover); }
         
-        /* Красивый баннер с логотипом */
+        /* Шапка */
         .hero { 
             width: 100%; 
             display: flex;
             justify-content: center;
             align-items: center;
-            background: #000;
+            background: var(--bg-main);
             position: relative; 
-            padding: 20px 0;
+            padding: 10px 0 0 0;
             box-sizing: border-box;
         }
         .hero img { 
             width: 100%; 
-            max-width: 800px;
+            max-width: 700px;
             height: auto; 
-            max-height: 60vh;
+            max-height: 55vh;
             object-fit: contain;
             display: block;
+            animation: fadeInDown 1s ease;
         }
         
-        /* Кнопка админа поверх логотипа */
         .auth-btn { 
             position: absolute; 
             right: 20px; 
             top: 20px; 
-            background: rgba(51, 51, 51, 0.8); 
-            color: white; 
-            border: 1px solid #ff6600; 
+            background: rgba(30, 30, 30, 0.8); 
+            color: #fff; 
+            border: 1px solid var(--primary); 
             padding: 10px 15px; 
             border-radius: 8px; 
             cursor: pointer; 
@@ -43,87 +70,322 @@
             font-family: inherit;
             z-index: 10;
             backdrop-filter: blur(5px);
-            transition: 0.2s;
+            transition: 0.3s;
         }
-        .auth-btn:hover { background: #ff6600; }
+        .auth-btn:hover { background: var(--primary); }
 
-        .title-section { text-align: center; padding: 30px 20px; }
-        .title-section h1 { color: #ff6600; margin: 0; font-size: 32px; letter-spacing: 1px; }
-        .title-section p { color: #aaa; font-size: 16px; margin-top: 10px; }
+        /* Разделитель */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        /* Основной контент */
+        .main-content { flex: 1; max-width: 1200px; margin: 0 auto; width: 100%; padding: 0 20px; box-sizing: border-box; }
+        
+        .section-title {
+            text-align: center;
+            font-size: 28px;
+            margin: 20px 0 30px 0;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        /* Панель поиска и фильтров */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px 12px 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: #222;
+            color: #fff;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .search-box input:focus { outline: none; border-color: var(--primary); }
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        .sort-select {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: #222;
+            color: #fff;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .sort-select:focus { outline: none; border-color: var(--primary); }
+        
+        .results-count {
+            width: 100%;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
 
         /* Сетка товаров */
-        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto 50px auto; padding: 0 20px; }
-        .card { background: #1a1a1a; padding: 20px; border-radius: 16px; box-shadow: 0 6px 20px rgba(255,255,255,0.05); text-align: center; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s; border: 1px solid #333; }
-        .card:hover { transform: translateY(-5px); border-color: #ff6600; }
-        .card img { width: 100%; height: 220px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; background: #222; }
-        .card h3 { margin: 10px 0; font-size: 18px; color: #fff; }
-        .card p { color: #aaa; font-size: 13px; flex-grow: 1; line-height: 1.4; }
-        .card .price { font-size: 22px; font-weight: 700; color: #ff6600; margin: 15px 0; }
-        .card button { background: #ff6600; color: white; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 15px; width: 100%; transition: background 0.2s; font-family: inherit; }
-        .card button:hover { background: #e65c00; }
-
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); }
-        .modal-content { background: #1a1a1a; padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #333; }
-        .modal-content h2 { margin-top: 0; color: #fff; font-size: 20px; }
-        .modal-content input, .modal-content textarea { width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #444; border-radius: 10px; box-sizing: border-box; font-family: inherit; font-size: 14px; background: #222; color: #fff; }
-        .modal-content input:focus, .modal-content textarea:focus { outline: none; border-color: #ff6600; background: #111; }
+        .products-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 25px; 
+            margin-bottom: 60px; 
+        }
         
-        .modal-buttons { display: flex; gap: 10px; }
-        .btn-submit { background: #ff6600; color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; flex: 1; font-family: inherit; }
-        .btn-submit:hover { background: #e65c00; }
-        .btn-cancel { background: #333; color: #fff; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; flex: 1; font-family: inherit; }
+        .card { 
+            background: var(--bg-card); 
+            padding: 20px; 
+            border-radius: 16px; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5); 
+            text-align: center; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            transition: all 0.3s ease; 
+            border: 1px solid var(--border-color); 
+            animation: fadeIn 0.5s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover { 
+            transform: translateY(-8px); 
+            border-color: var(--primary); 
+            box-shadow: 0 12px 30px rgba(255, 102, 0, 0.15); 
+        }
+        .card-image-wrapper {
+            overflow: hidden;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .card img { 
+            width: 100%; 
+            height: 220px; 
+            object-fit: cover; 
+            background: #222;
+            transition: transform 0.3s ease;
+        }
+        .card:hover .card img { transform: scale(1.05); }
+        
+        .stock-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            z-index: 2;
+        }
+        
+        .card h3 { margin: 10px 0; font-size: 18px; color: var(--text-main); }
+        .card p { color: var(--text-muted); font-size: 13px; flex-grow: 1; line-height: 1.5; }
+        .card .price { font-size: 22px; font-weight: 700; color: var(--primary); margin: 15px 0; }
+        .card button { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            font-size: 15px; 
+            width: 100%; 
+            transition: background 0.2s, transform 0.1s; 
+            font-family: inherit; 
+        }
+        .card button:hover { background: var(--primary-hover); }
+        .card button:active { transform: scale(0.98); }
+
+        /* Скелетон загрузка */
+        .skeleton {
+            background: linear-gradient(90deg, #1a1a1a 25%, #222 50%, #1a1a1a 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+        .skeleton-card { background: var(--bg-card); padding: 20px; border-radius: 16px; border: 1px solid var(--border-color); }
+        .skeleton-img { height: 220px; width: 100%; margin-bottom: 15px; }
+        .skeleton-text { height: 20px; width: 70%; margin: 10px auto; }
+        .skeleton-price { height: 25px; width: 40%; margin: 15px auto; }
+        .skeleton-btn { height: 45px; width: 100%; margin-top: 10px; }
+
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Модальные окна */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px); animation: fadeIn 0.3s; }
+        .modal-content { background: var(--bg-card); padding: 30px; border-radius: 16px; width: 90%; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); border: 1px solid var(--border-color); }
+        .modal-content h2 { margin-top: 0; color: #fff; font-size: 22px; text-align: center; }
+        .modal-content label { font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 5px; }
+        .modal-content input, .modal-content textarea { width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; box-sizing: border-box; font-family: inherit; font-size: 14px; background: #222; color: #fff; }
+        .modal-content input:focus, .modal-content textarea:focus { outline: none; border-color: var(--primary); background: #1a1a1a; }
+        
+        .modal-buttons { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-submit { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; flex: 1; font-family: inherit; transition: 0.2s; }
+        .btn-submit:hover { background: var(--primary-hover); }
+        .btn-cancel { background: #333; color: #fff; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: 700; flex: 1; font-family: inherit; transition: 0.2s; }
         .btn-cancel:hover { background: #444; }
         
-        .loading { text-align: center; font-size: 16px; color: #aaa; grid-column: 1 / -1; padding: 50px; }
-        
-        .admin-panel { display: none; background: #1a1a1a; border: 2px solid #ff6600; padding: 25px; border-radius: 16px; max-width: 600px; margin: 20px auto 40px auto; box-shadow: 0 10px 30px rgba(255, 102, 0, 0.15); }
-        .admin-panel h2 { margin-top: 0; color: #ff6600; text-align: center; font-size: 20px; }
-        .admin-panel label { font-size: 13px; color: #aaa; display: block; margin-bottom: 5px; }
-        .admin-panel input, .admin-panel textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #444; border-radius: 10px; box-sizing: border-box; font-family: inherit; background: #222; color: #fff; }
-        .admin-panel input:focus { outline: none; border-color: #ff6600; }
+        /* Панель админа */
+        .admin-panel { display: none; background: var(--bg-card); border: 2px solid var(--primary); padding: 25px; border-radius: 16px; max-width: 600px; margin: 20px auto 40px auto; box-shadow: 0 10px 40px rgba(255, 102, 0, 0.15); animation: fadeIn 0.5s; }
+        .admin-panel h2 { margin-top: 0; color: var(--primary); text-align: center; font-size: 22px; }
+        .admin-panel label { font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 5px; }
+        .admin-panel input, .admin-panel textarea { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 10px; box-sizing: border-box; font-family: inherit; background: #222; color: #fff; }
+        .admin-panel input:focus { outline: none; border-color: var(--primary); }
         .status-msg { text-align: center; font-weight: 700; margin-top: 15px; font-size: 14px; }
         .success { color: #28a745; }
         .error { color: #dc3545; }
+
+        /* Кнопка наверх */
+        #scrollTopBtn {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 99;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 50%;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(255,102,0,0.4);
+            transition: 0.3s;
+        }
+        #scrollTopBtn:hover { background: var(--primary-hover); transform: translateY(-3px); }
+
+        /* Всплывающая кнопка связаться */
+        .contact-fab {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: #0088cc;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0,136,204,0.4);
+            z-index: 99;
+            transition: 0.3s;
+        }
+        .contact-fab:hover { transform: translateY(-3px); background: #006699; }
+
+        /* Футер */
+        .footer { text-align: center; padding: 30px 20px; background: #050505; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 14px; margin-top: auto; }
+        .footer-socials { display: flex; justify-content: center; gap: 15px; margin-bottom: 15px; }
+        .footer-socials a { color: var(--text-muted); font-size: 24px; transition: 0.2s; }
+        .footer-socials a:hover { color: var(--primary); }
+
+        @media (max-width: 600px) {
+            .hero img { max-height: 40vh; }
+            .controls { flex-direction: column; }
+            .contact-fab span { display: none; }
+            .contact-fab { padding: 15px; border-radius: 50%; }
+        }
     </style>
 </head>
 <body>
 
-    <!-- Красивый баннер с логотипом -->
+    <!-- Баннер -->
     <div class="hero">
         <button id="auth-btn" class="auth-btn" onclick="toggleAuth()">Вход для админа</button>
         <img src="https://bywgcvpagkuonkanxvzp.supabase.co/storage/v1/object/public/products/logo_new.jpg" alt="VC.LAB3D">
     </div>
 
-    <div class="title-section">
-        <h1>VC.LAB3D</h1>
-        <p>Custom 3D Printing in Oostende, Belgium</p>
+    <div class="divider"></div>
+
+    <div class="main-content">
+        <!-- Панель админа -->
+        <div id="admin-panel" class="admin-panel">
+            <h2><i class="fas fa-plus-circle"></i> Добавить новый товар</h2>
+            <label>Название</label>
+            <input type="text" id="prod-name" placeholder="Например: Органайзер для очков">
+            
+            <label>Описание</label>
+            <textarea id="prod-desc" rows="2" placeholder="Материал, цвет, особенности..."></textarea>
+            
+            <label>Цена (в евро)</label>
+            <input type="number" id="prod-price" placeholder="15.00" step="0.01">
+            
+            <label>Фотография товара</label>
+            <input type="file" id="prod-image" accept="image/*" style="background:#222; color:#fff; padding:10px; border: 1px solid #444;">
+            
+            <button class="btn-submit" onclick="uploadProduct()" style="width:100%; margin-top:10px;">Опубликовать товар</button>
+            <div id="status-msg" class="status-msg"></div>
+        </div>
+
+        <h2 class="section-title">Наши работы</h2>
+
+        <!-- Панель поиска и фильтров -->
+        <div class="controls">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Поиск по названию..." oninput="filterProducts()">
+            </div>
+            <select class="sort-select" id="sort-select" onchange="filterProducts()">
+                <option value="newest">Сначала новые</option>
+                <option value="price-asc">Сначала дешевые</option>
+                <option value="price-desc">Сначала дорогие</option>
+            </select>
+            <div class="results-count" id="results-count"></div>
+        </div>
+
+        <!-- Витрина -->
+        <div class="products-grid" id="products-container">
+            <!-- Скелетоны при загрузке -->
+            <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-price"></div><div class="skeleton skeleton-btn"></div></div>
+            <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-price"></div><div class="skeleton skeleton-btn"></div></div>
+            <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-price"></div><div class="skeleton skeleton-btn"></div></div>
+        </div>
     </div>
 
-    <div id="admin-panel" class="admin-panel">
-        <h2>Добавить новый товар</h2>
-        <label>Название</label>
-        <input type="text" id="prod-name" placeholder="Например: Органайзер для очков">
-        
-        <label>Описание</label>
-        <textarea id="prod-desc" rows="2" placeholder="Материал, цвет, особенности..."></textarea>
-        
-        <label>Цена (в евро)</label>
-        <input type="number" id="prod-price" placeholder="15.00" step="0.01">
-        
-        <label>Фотография товара</label>
-        <input type="file" id="prod-image" accept="image/*" style="background:#222; color:#fff; padding:10px; border: 1px solid #444;">
-        
-        <button class="btn-submit" onclick="uploadProduct()" style="width:100%; margin-top:10px;">Опубликовать товар</button>
-        <div id="status-msg" class="status-msg"></div>
-    </div>
-
-    <div class="products-grid" id="products-container">
-        <div class="loading">Загрузка товаров...</div>
-    </div>
-
+    <!-- Окно входа -->
     <div class="modal" id="loginModal">
         <div class="modal-content">
-            <h2>Вход для администратора</h2>
+            <h2><i class="fas fa-lock"></i> Вход для администратора</h2>
             <input type="email" id="login-email" placeholder="Email">
             <input type="password" id="login-password" placeholder="Пароль">
             <div class="modal-buttons">
@@ -134,20 +396,39 @@
         </div>
     </div>
 
+    <!-- Окно заказа -->
     <div class="modal" id="orderModal">
         <div class="modal-content">
-            <h2>Оформить заказ</h2>
-            <p id="modal-product-name" style="font-weight: 700; color: #ff6600;"></p>
+            <h2><i class="fas fa-shopping-cart"></i> Оформить заказ</h2>
+            <p id="modal-product-name" style="font-weight: 700; color: var(--primary);"></p>
             <input type="hidden" id="order-product-id">
-            <label style="font-size:13px; color:#aaa;">Ваш Telegram:</label>
+            <label>Ваш Telegram:</label>
             <input type="text" id="telegram-input" placeholder="@username" required>
-            <label style="font-size:13px; color:#aaa;">Комментарий:</label>
+            <label>Комментарий:</label>
             <textarea id="note-input" rows="3" placeholder="Цвет, размер, пожелания..."></textarea>
             <div class="modal-buttons">
                 <button class="btn-cancel" onclick="closeModal()">Отмена</button>
                 <button class="btn-submit" onclick="submitOrder()">Отправить заказ</button>
             </div>
         </div>
+    </div>
+
+    <!-- Кнопка наверх -->
+    <button onclick="scrollToTop()" id="scrollTopBtn" title="Наверх"><i class="fas fa-arrow-up"></i></button>
+
+    <!-- Кнопка связаться -->
+    <a href="https://t.me/Major4ik2024" target="_blank" class="contact-fab">
+        <i class="fab fa-telegram-plane"></i> <span>Связаться</span>
+    </a>
+
+    <!-- Футер -->
+    <div class="footer">
+        <div class="footer-socials">
+            <a href="https://t.me/Major4ik2024" target="_blank"><i class="fab fa-telegram"></i></a>
+            <a href="#" target="_blank"><i class="fab fa-facebook"></i></a>
+            <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+        </div>
+        &copy; 2024 VC.LAB3D. Custom 3D Printing.
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -159,6 +440,18 @@
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let currentUser = null;
+        let allProducts = [];
+
+        // Кнопка наверх
+        window.onscroll = function() {
+            const btn = document.getElementById("scrollTopBtn");
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                btn.style.display = "block";
+            } else {
+                btn.style.display = "none";
+            }
+        };
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
         async function checkUser() {
             const { data: { session } } = await supabaseClient.auth.getSession();
@@ -201,17 +494,43 @@
             const { data, error } = await supabaseClient.from('products').select('*').order('created_at', { ascending: false });
             const container = document.getElementById('products-container');
             
-            if (error) { container.innerHTML = `<div class="loading">Ошибка загрузки базы.</div>`; return; }
-            if (!data || data.length === 0) { container.innerHTML = '<div class="loading">Пока нет товаров. Зайдите как админ и добавьте первый!</div>'; return; }
+            if (error) { container.innerHTML = `<div style="text-align:center; width:100%; color:#dc3545;">Ошибка загрузки базы.</div>`; return; }
+            if (!data || data.length === 0) { container.innerHTML = '<div style="text-align:center; width:100%; color:#aaa; padding: 50px;">Пока нет товаров. Зайдите как админ и добавьте первый!</div>'; document.getElementById('results-count').innerText = ''; return; }
+
+            allProducts = data;
+            filterProducts();
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const sort = document.getElementById('sort-select').value;
+            const container = document.getElementById('products-container');
+            const resultsCount = document.getElementById('results-count');
+
+            let filtered = allProducts.filter(p => p.name.toLowerCase().includes(query) || (p.description && p.description.toLowerCase().includes(query)));
+
+            if (sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+            else if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+            else filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            resultsCount.innerText = `Показано товаров: ${filtered.length}`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="text-align:center; width:100%; color:#aaa; padding: 50px;">Ничего не найдено.</div>';
+                return;
+            }
 
             container.innerHTML = '';
-            data.forEach(product => {
+            filtered.forEach(product => {
                 const card = document.createElement('div');
                 card.className = 'card';
                 const imgSrc = product.image_url ? product.image_url : 'https://via.placeholder.com/300x220?text=VC.LAB3D';
 
                 card.innerHTML = `
-                    <img src="${imgSrc}" alt="${product.name}">
+                    <div class="card-image-wrapper">
+                        <div class="stock-badge">В наличии</div>
+                        <img src="${imgSrc}" alt="${product.name}">
+                    </div>
                     <h3>${product.name}</h3>
                     <p>${product.description || 'Без описания'}</p>
                     <div class="price">€${product.price ? product.price.toFixed(2) : '0.00'}</div>
