@@ -10,7 +10,7 @@
         :root {
             --primary: #ff6600;
             --primary-hover: #ff8533;
-            --bg-main: #050505;
+            --bg-main: #000000; /* Сделал фон абсолютно черным для идеального слияния */
             --bg-card: rgba(20, 20, 20, 0.7);
             --text-main: #ffffff;
             --text-muted: #999999;
@@ -30,9 +30,6 @@
             flex-direction: column; 
             min-height: 100vh; 
             scroll-behavior: smooth;
-            background-image: radial-gradient(circle at 50% 0%, rgba(255, 102, 0, 0.1) 0%, transparent 40%);
-            background-repeat: no-repeat;
-            background-size: 100% 800px;
         }
 
         ::-webkit-scrollbar { width: 8px; }
@@ -40,7 +37,7 @@
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
-        /* Шапка с баннером (слияние с фоном) */
+        /* Шапка с баннером (полное слияние со всех сторон) */
         .hero-wrapper {
             position: relative;
             display: flex;
@@ -49,19 +46,24 @@
             width: 100%;
             background: #000;
             overflow: hidden;
-            margin-bottom: 10px;
+            margin-bottom: 0;
         }
 
         .hero-wrapper img { 
             width: 100%; 
-            max-width: 1300px;
+            max-width: 1400px;
             height: auto; 
             display: block;
-            /* Магия: растворяем края во все стороны */
-            mask-image: radial-gradient(ellipse at center, black 50%, transparent 95%);
-            -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 95%);
-            /* Добавим легкое свечение, чтобы смягчить переход */
-            filter: drop-shadow(0 0 20px rgba(255, 102, 0, 0.2));
+            
+            /* Линейная маска со всех 4 сторон для идеального слияния */
+            mask-image: 
+                linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%),
+                linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+            mask-composite: intersect;
+            -webkit-mask-image: 
+                linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%),
+                linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+            -webkit-mask-composite: source-in;
         }
         
         .auth-btn { 
@@ -254,7 +256,7 @@
 </head>
 <body>
 
-    <!-- Баннер с растворением в фон -->
+    <!-- Баннер с полным растворением -->
     <div class="hero-wrapper">
         <a href="admin.html" class="auth-btn"><i class="fas fa-lock"></i> Админ</a>
         <img src="https://bywgcvpagkuonkanxvzp.supabase.co/storage/v1/object/public/products/banner.jpg" alt="VC.LAB3D Banner">
