@@ -19,7 +19,6 @@
         .card button { background: #ff6600; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; transition: background 0.2s; }
         .card button:hover { background: #e65c00; }
         
-        /* Модальное окно */
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
         .modal-content { background: white; padding: 30px; border-radius: 15px; width: 90%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
         .modal-content h2 { margin-top: 0; color: #333; }
@@ -72,34 +71,40 @@
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         async function loadProducts() {
-            const { data, error } = await supabaseClient.from('products').select('*');
-            const container = document.getElementById('products-container');
-            
-            if (error) {
-                container.innerHTML = '<div class="loading">Ошибка загрузки товаров. Проверьте подключение к базе.</div>';
-                console.error(error);
-                return;
+            try {
+                const { data, error } = await supabaseClient.from('products').select('*');
+                const container = document.getElementById('products-container');
+                
+                if (error) {
+                    // Показываем текст ошибки прямо на экране для отладки
+                    container.innerHTML = `<div class="loading">Ошибка: ${error.message}</div>`;
+                    console.error("Supabase Error:", error);
+                    return;
+                }
+
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="loading">Пока нет товаров. Добавьте их в Supabase в таблицу products.</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+
+                data.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <img src="${product.image_url || 'https://via.placeholder.com/300x200?text=VC.LAB3D'}" alt="${product.name}">
+                        <h3>${product.name}</h3>
+                        <p>${product.description || 'Без описания'}</p>
+                        <div class="price">€${product.price ? product.price.toFixed(2) : '0.00'}</div>
+                        <button onclick="openModal(${product.id}, '${product.name.replace(/'/g, "\\'")}')">Заказать</button>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (err) {
+                console.error("Script Error:", err);
+                document.getElementById('products-container').innerHTML = `<div class="loading">Критическая ошибка. Проверьте консоль (F12).</div>`;
             }
-
-            if (!data || data.length === 0) {
-                container.innerHTML = '<div class="loading">Пока нет товаров. Добавьте их в Supabase в таблицу products.</div>';
-                return;
-            }
-
-            container.innerHTML = '';
-
-            data.forEach(product => {
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.innerHTML = `
-                    <img src="${product.image_url || 'https://via.placeholder.com/300x200?text=VC.LAB3D'}" alt="${product.name}">
-                    <h3>${product.name}</h3>
-                    <p>${product.description || 'Без описания'}</p>
-                    <div class="price">€${product.price ? product.price.toFixed(2) : '0.00'}</div>
-                    <button onclick="openModal(${product.id}, '${product.name.replace(/'/g, "\\'")}')">Заказать</button>
-                `;
-                container.appendChild(card);
-            });
         }
 
         function openModal(id, name) {
@@ -139,7 +144,7 @@
 
             if (error) {
                 console.error(error);
-                alert('Ошибка при отправке. Попробуйте позже.');
+                alert('Ошибка при отправке: ' + error.message);
             } else {
                 alert('Заявка отправлена! Я свяжусь с вами в Telegram.');
                 closeModal();
