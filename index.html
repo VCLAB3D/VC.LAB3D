@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VC.LAB3D | Custom 3D Printing</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; margin: 0; padding: 20px; color: #333; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { color: #ff6600; margin-bottom: 5px; }
+        .header p { color: #666; font-size: 16px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between; }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; }
+        .card h3 { margin: 10px 0; font-size: 20px; }
+        .card p { color: #666; font-size: 14px; flex-grow: 1; }
+        .card .price { font-size: 22px; font-weight: bold; color: #333; margin: 15px 0; }
+        .card button { background: #ff6600; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; transition: background 0.2s; }
+        .card button:hover { background: #e65c00; }
+        
+        /* Модальное окно */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 30px; border-radius: 15px; width: 90%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-content h2 { margin-top: 0; color: #333; }
+        .modal-content input, .modal-content textarea { width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 15px; }
+        .modal-content input:focus, .modal-content textarea:focus { outline: none; border-color: #ff6600; }
+        .modal-buttons { display: flex; gap: 10px; }
+        .btn-submit { background: #ff6600; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; font-size: 16px; }
+        .btn-submit:hover { background: #e65c00; }
+        .btn-cancel { background: #eee; color: #333; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; font-size: 16px; }
+        .btn-cancel:hover { background: #ddd; }
+        .loading { text-align: center; font-size: 18px; color: #666; grid-column: 1 / -1; padding: 50px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>VC.LAB3D</h1>
+        <p>Custom 3D Printing in Oostende, Belgium</p>
+    </div>
+
+    <!-- Сетка товаров -->
+    <div class="products-grid" id="products-container">
+        <div class="loading">Загрузка товаров...</div>
+    </div>
+
+    <!-- Всплывающее окно для заказа -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <h2>Оформить заказ</h2>
+            <p id="modal-product-name" style="font-weight: bold; color: #ff6600;"></p>
+            <input type="hidden" id="order-product-id">
+            
+            <label style="display:block; margin-bottom:5px; font-size:14px; color:#555;">Ваш Telegram (или Email):</label>
+            <input type="text" id="telegram-input" placeholder="@username или email" required>
+            
+            <label style="display:block; margin-bottom:5px; font-size:14px; color:#555;">Комментарий (цвет, размер и т.д.):</label>
+            <textarea id="note-input" rows="3" placeholder="Напишите ваши пожелания..."></textarea>
+            
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+                <button class="btn-submit" onclick="submitOrder()">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ==========================================
+        // ВАШИ ДАННЫЕ ИЗ SUPABASE (ЗАМЕНИТЕ НА СВОИ)
+        // ==========================================
+        const SUPABASE_URL = 'ВАШ_PROJECT_URL_ЗДЕСЬ'; 
+        const SUPABASE_ANON_KEY = 'ВАШ_КЛЮЧ_ЗДЕСЬ';
+
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Загрузка товаров из базы
+        async function loadProducts() {
+            const { data, error } = await supabaseClient.from('products').select('*');
+            const container = document.getElementById('products-container');
+            
+            if (error) {
+                container.innerHTML = '<div class="loading">Ошибка загрузки товаров. Проверьте подключение к базе.</div>';
+                console.error(error);
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                container.innerHTML = '<div class="loading">Пока нет товаров. Добавьте их в Supabase в таблицу products.</div>';
+                return;
+            }
+
+            container.innerHTML = ''; // Очищаем экран загрузки
+
+            data.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${product.image_url || 'https://via.placeholder.com/300x200?text=VC.LAB3D'}" alt="${product.name}">
+                    <h3>${product.name}</h3>
+                    <p>${product.description || 'Без описания'}</p>
+                    <div class="price">€${product.price ? product.price.toFixed(2) : '0.00'}</div>
+                    <button onclick="openModal(${product.id}, '${product.name.replace(/'/g, "\\'")}')">Заказать</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Открытие окна заказа
+        function openModal(id, name) {
+            document.getElementById('order-product-id').value = id;
+            document.getElementById('modal-product-name').innerText = name;
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        // Закрытие окна
+        function closeModal() {
+            document.getElementById('orderModal').style.display = 'none';
+            document.getElementById('telegram-input').value = '';
+            document.getElementById('note-input').value = '';
+        }
+
+        // Отправка заказа в Supabase
+        async function submitOrder() {
+            const productId = document.getElementById('order-product-id').value;
+            const telegram = document.getElementById('telegram-input').value.trim();
+            const note = document.getElementById('note-input').value.trim();
+
+            if (!telegram) {
+                alert('Пожалуйста, укажите ваш Telegram или Email для связи.');
+                return;
+            }
+
+            // Блокируем кнопку, чтобы не нажали дважды
+            const btn = document.querySelector('.btn-submit');
+            btn.innerText = 'Отправка...';
+            btn.disabled = true;
+
+            const { error } = await supabaseClient.from('orders').insert({
+                product_id: parseInt(productId),
+                customer_telegram: telegram,
+                note: note
+            });
+
+            btn.innerText = 'Отправить';
+            btn.disabled = false;
+
+            if (error) {
+                console.error(error);
+                alert('Ошибка при отправке. Попробуйте позже.');
+            } else {
+                alert('Заявка отправлена! Я свяжусь с вами в Telegram.');
+                closeModal();
+            }
+        }
+
+        // Запуск при загрузке страницы
+        loadProducts();
+    </script>
+</body>
+</html>
