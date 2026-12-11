@@ -40,7 +40,7 @@
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
-        /* Шапка с баннером */
+        /* Шапка с баннером (слияние с фоном) */
         .hero-wrapper {
             position: relative;
             display: flex;
@@ -57,9 +57,11 @@
             max-width: 1300px;
             height: auto; 
             display: block;
-            /* Плавное растворение краев снизу (и немного сверху) */
-            mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
-            -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+            /* Магия: растворяем края во все стороны */
+            mask-image: radial-gradient(ellipse at center, black 50%, transparent 95%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 95%);
+            /* Добавим легкое свечение, чтобы смягчить переход */
+            filter: drop-shadow(0 0 20px rgba(255, 102, 0, 0.2));
         }
         
         .auth-btn { 
@@ -252,7 +254,7 @@
 </head>
 <body>
 
-    <!-- Новый баннер -->
+    <!-- Баннер с растворением в фон -->
     <div class="hero-wrapper">
         <a href="admin.html" class="auth-btn"><i class="fas fa-lock"></i> Админ</a>
         <img src="https://bywgcvpagkuonkanxvzp.supabase.co/storage/v1/object/public/products/banner.jpg" alt="VC.LAB3D Banner">
