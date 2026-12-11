@@ -40,12 +40,10 @@
         <p>Custom 3D Printing in Oostende, Belgium</p>
     </div>
 
-    <!-- Сетка товаров -->
     <div class="products-grid" id="products-container">
         <div class="loading">Загрузка товаров...</div>
     </div>
 
-    <!-- Всплывающее окно для заказа -->
     <div class="modal" id="orderModal">
         <div class="modal-content">
             <h2>Оформить заказ</h2>
@@ -67,16 +65,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        // ==========================================
-        // ВАШИ ДАННЫЕ ИЗ SUPABASE (ЗАМЕНИТЕ НА СВОИ)
-        // ==========================================
-        const SUPABASE_URL = 'ВАШ_PROJECT_URL_ЗДЕСЬ'; 
-        const SUPABASE_ANON_KEY = 'ВАШ_КЛЮЧ_ЗДЕСЬ';
+        const SUPABASE_URL = 'https://bywgcvpagkuonkanxvzp.supabase.co'; 
+        const SUPABASE_ANON_KEY = 'sb_publishable_io4zvTG0gD8yfuK12eLtTA_ha7pso9p';
 
         const { createClient } = supabase;
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // Загрузка товаров из базы
         async function loadProducts() {
             const { data, error } = await supabaseClient.from('products').select('*');
             const container = document.getElementById('products-container');
@@ -92,7 +86,7 @@
                 return;
             }
 
-            container.innerHTML = ''; // Очищаем экран загрузки
+            container.innerHTML = '';
 
             data.forEach(product => {
                 const card = document.createElement('div');
@@ -108,21 +102,18 @@
             });
         }
 
-        // Открытие окна заказа
         function openModal(id, name) {
             document.getElementById('order-product-id').value = id;
             document.getElementById('modal-product-name').innerText = name;
             document.getElementById('orderModal').style.display = 'flex';
         }
 
-        // Закрытие окна
         function closeModal() {
             document.getElementById('orderModal').style.display = 'none';
             document.getElementById('telegram-input').value = '';
             document.getElementById('note-input').value = '';
         }
 
-        // Отправка заказа в Supabase
         async function submitOrder() {
             const productId = document.getElementById('order-product-id').value;
             const telegram = document.getElementById('telegram-input').value.trim();
@@ -133,7 +124,6 @@
                 return;
             }
 
-            // Блокируем кнопку, чтобы не нажали дважды
             const btn = document.querySelector('.btn-submit');
             btn.innerText = 'Отправка...';
             btn.disabled = true;
@@ -156,7 +146,6 @@
             }
         }
 
-        // Запуск при загрузке страницы
         loadProducts();
     </script>
 </body>
