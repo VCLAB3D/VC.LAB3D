@@ -6,58 +6,97 @@
     <title>VC.LAB3D | Custom 3D Printing</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8f9fa; margin: 0; padding: 20px; color: #333; }
-        .header { text-align: center; margin-bottom: 40px; }
+        .header { text-align: center; margin-bottom: 40px; position: relative; }
         .header h1 { color: #ff6600; margin-bottom: 5px; }
         .header p { color: #666; font-size: 16px; }
+        
+        /* Кнопка входа / выхода */
+        .auth-btn { position: absolute; right: 0; top: 0; background: #333; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .auth-btn:hover { background: #555; }
+
+        /* Сетка товаров */
         .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto; }
-        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: space-between; }
-        .card:hover { transform: translateY(-5px); }
-        .card img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+        .card img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 15px; background: #f0f0f0; }
         .card h3 { margin: 10px 0; font-size: 20px; }
         .card p { color: #666; font-size: 14px; flex-grow: 1; }
         .card .price { font-size: 22px; font-weight: bold; color: #333; margin: 15px 0; }
-        .card button { background: #ff6600; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; transition: background 0.2s; }
+        .card button { background: #ff6600; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; }
         .card button:hover { background: #e65c00; }
-        
+
+        /* Модальные окна */
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
         .modal-content { background: white; padding: 30px; border-radius: 15px; width: 90%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
         .modal-content h2 { margin-top: 0; color: #333; }
         .modal-content input, .modal-content textarea { width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 15px; }
         .modal-content input:focus, .modal-content textarea:focus { outline: none; border-color: #ff6600; }
+        
         .modal-buttons { display: flex; gap: 10px; }
         .btn-submit { background: #ff6600; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; font-size: 16px; }
-        .btn-submit:hover { background: #e65c00; }
         .btn-cancel { background: #eee; color: #333; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; font-size: 16px; }
-        .btn-cancel:hover { background: #ddd; }
+        
         .loading { text-align: center; font-size: 18px; color: #666; grid-column: 1 / -1; padding: 50px; }
+        .admin-panel { display: none; background: #fff3e0; border: 2px solid #ff6600; padding: 20px; border-radius: 12px; max-width: 600px; margin: 0 auto 40px auto; }
+        .admin-panel h2 { margin-top: 0; color: #ff6600; text-align: center; }
+        .status-msg { text-align: center; font-weight: bold; margin-top: 10px; }
+        .success { color: green; }
+        .error { color: red; }
     </style>
 </head>
 <body>
 
     <div class="header">
+        <!-- Кнопка входа/выхода -->
+        <button id="auth-btn" class="auth-btn" onclick="toggleAuth()">Вход для админа</button>
+        
         <h1>VC.LAB3D</h1>
         <p>Custom 3D Printing in Oostende, Belgium</p>
     </div>
 
+    <!-- ПАНЕЛЬ АДМИНА (Скрыта по умолчанию) -->
+    <div id="admin-panel" class="admin-panel">
+        <h2>Панель управления</h2>
+        <input type="text" id="prod-name" placeholder="Название товара">
+        <textarea id="prod-desc" rows="2" placeholder="Описание"></textarea>
+        <input type="number" id="prod-price" placeholder="Цена (евро)" step="0.01">
+        
+        <label style="font-size:14px; color:#555; display:block; margin-bottom:5px;">Фото товара:</label>
+        <input type="file" id="prod-image" accept="image/*" style="background:white; padding:8px;">
+        
+        <button class="btn-submit" onclick="uploadProduct()" style="width:100%; margin-top:10px;">Загрузить товар на сайт</button>
+        <div id="status-msg" class="status-msg"></div>
+    </div>
+
+    <!-- ВИТРИНА -->
     <div class="products-grid" id="products-container">
         <div class="loading">Загрузка товаров...</div>
     </div>
 
+    <!-- ОКНО ВХОДА (ЛОГИН) -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h2>Вход для администратора</h2>
+            <input type="email" id="login-email" placeholder="Email">
+            <input type="password" id="login-password" placeholder="Пароль">
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="document.getElementById('loginModal').style.display='none'">Отмена</button>
+                <button class="btn-submit" onclick="login()">Войти</button>
+            </div>
+            <p id="login-error" style="color:red; text-align:center; margin-top:10px;"></p>
+        </div>
+    </div>
+
+    <!-- ОКНО ЗАКАЗА -->
     <div class="modal" id="orderModal">
         <div class="modal-content">
             <h2>Оформить заказ</h2>
             <p id="modal-product-name" style="font-weight: bold; color: #ff6600;"></p>
             <input type="hidden" id="order-product-id">
-            
-            <label style="display:block; margin-bottom:5px; font-size:14px; color:#555;">Ваш Telegram (или Email):</label>
-            <input type="text" id="telegram-input" placeholder="@username или email" required>
-            
-            <label style="display:block; margin-bottom:5px; font-size:14px; color:#555;">Комментарий (цвет, размер и т.д.):</label>
-            <textarea id="note-input" rows="3" placeholder="Напишите ваши пожелания..."></textarea>
-            
+            <input type="text" id="telegram-input" placeholder="Ваш Telegram (или Email)" required>
+            <textarea id="note-input" rows="3" placeholder="Комментарий (цвет, размер и т.д.)"></textarea>
             <div class="modal-buttons">
                 <button class="btn-cancel" onclick="closeModal()">Отмена</button>
-                <button class="btn-submit" onclick="submitOrder()">Отправить</button>
+                <button class="btn-submit" onclick="submitOrder()">Отправить заказ</button>
             </div>
         </div>
     </div>
@@ -66,53 +105,138 @@
     <script>
         const SUPABASE_URL = 'https://bywgcvpagkuonkanxvzp.supabase.co'; 
         const SUPABASE_ANON_KEY = 'sb_publishable_io4zvTG0gD8yfuK12eLtTA_ha7pso9p';
-
+        
         const { createClient } = supabase;
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        async function loadProducts() {
-            try {
-                const { data, error } = await supabaseClient.from('products').select('*');
-                const container = document.getElementById('products-container');
-                
-                if (error) {
-                    // Показываем текст ошибки прямо на экране для отладки
-                    container.innerHTML = `<div class="loading">Ошибка: ${error.message}</div>`;
-                    console.error("Supabase Error:", error);
-                    return;
-                }
+        let currentUser = null;
 
-                if (!data || data.length === 0) {
-                    container.innerHTML = '<div class="loading">Пока нет товаров. Добавьте их в Supabase в таблицу products.</div>';
-                    return;
-                }
+        // Проверка входа при загрузке страницы
+        async function checkUser() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                currentUser = session.user;
+                document.getElementById('admin-panel').style.display = 'block';
+                document.getElementById('auth-btn').innerText = 'Выйти';
+            } else {
+                currentUser = null;
+                document.getElementById('admin-panel').style.display = 'none';
+                document.getElementById('auth-btn').innerText = 'Вход для админа';
+            }
+            loadProducts();
+        }
 
-                container.innerHTML = '';
-
-                data.forEach(product => {
-                    const card = document.createElement('div');
-                    card.className = 'card';
-                    card.innerHTML = `
-                        <img src="${product.image_url || 'https://via.placeholder.com/300x200?text=VC.LAB3D'}" alt="${product.name}">
-                        <h3>${product.name}</h3>
-                        <p>${product.description || 'Без описания'}</p>
-                        <div class="price">€${product.price ? product.price.toFixed(2) : '0.00'}</div>
-                        <button onclick="openModal(${product.id}, '${product.name.replace(/'/g, "\\'")}')">Заказать</button>
-                    `;
-                    container.appendChild(card);
-                });
-            } catch (err) {
-                console.error("Script Error:", err);
-                document.getElementById('products-container').innerHTML = `<div class="loading">Критическая ошибка. Проверьте консоль (F12).</div>`;
+        // Открытие/закрытие окна входа
+        function toggleAuth() {
+            if (currentUser) {
+                // Выход
+                supabaseClient.auth.signOut().then(() => checkUser());
+            } else {
+                // Вход
+                document.getElementById('loginModal').style.display = 'flex';
+                document.getElementById('login-error').innerText = '';
             }
         }
 
+        // Логин
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const errorMsg = document.getElementById('login-error');
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                errorMsg.innerText = 'Ошибка: ' + error.message;
+            } else {
+                document.getElementById('loginModal').style.display = 'none';
+                checkUser();
+            }
+        }
+
+        // Загрузка товаров
+        async function loadProducts() {
+            const { data, error } = await supabaseClient.from('products').select('*').order('created_at', { ascending: false });
+            const container = document.getElementById('products-container');
+            
+            if (error) { container.innerHTML = `<div class="loading">Ошибка: ${error.message}</div>`; return; }
+            if (!data || data.length === 0) { container.innerHTML = '<div class="loading">Пока нет товаров.</div>'; return; }
+
+            container.innerHTML = '';
+            data.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                const imgSrc = product.image_url ? product.image_url : 'https://via.placeholder.com/300x220?text=VC.LAB3D';
+
+                card.innerHTML = `
+                    <img src="${imgSrc}" alt="${product.name}">
+                    <h3>${product.name}</h3>
+                    <p>${product.description || 'Без описания'}</p>
+                    <div class="price">€${product.price ? product.price.toFixed(2) : '0.00'}</div>
+                    <button onclick="openModal(${product.id}, '${product.name.replace(/'/g, "\\'")}')">Заказать</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Добавление товара (Только для админа)
+        async function uploadProduct() {
+            if (!currentUser) return alert("Вы не авторизованы!");
+
+            const name = document.getElementById('prod-name').value.trim();
+            const desc = document.getElementById('prod-desc').value.trim();
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const fileInput = document.getElementById('prod-image');
+            const statusMsg = document.getElementById('status-msg');
+
+            if (!name || !price || fileInput.files.length === 0) {
+                statusMsg.innerText = 'Заполните все поля и выберите фото!';
+                statusMsg.className = 'status-msg error';
+                return;
+            }
+
+            statusMsg.innerText = 'Загрузка...';
+            statusMsg.className = 'status-msg';
+
+            const file = fileInput.files[0];
+            const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
+
+            // 1. Загрузка фото
+            const { error: uploadError } = await supabaseClient.storage.from('products').upload(fileName, file);
+            if (uploadError) {
+                statusMsg.innerText = 'Ошибка фото: ' + uploadError.message;
+                statusMsg.className = 'status-msg error';
+                return;
+            }
+
+            // 2. Получение ссылки
+            const { data: urlData } = supabaseClient.storage.from('products').getPublicUrl(fileName);
+
+            // 3. Сохранение в БД
+            const { error: dbError } = await supabaseClient.from('products').insert({
+                name: name, description: desc, price: price, image_url: urlData.publicUrl
+            });
+
+            if (dbError) {
+                statusMsg.innerText = 'Ошибка базы: ' + dbError.message;
+                statusMsg.className = 'status-msg error';
+            } else {
+                statusMsg.innerText = 'Товар успешно добавлен!';
+                statusMsg.className = 'status-msg success';
+                document.getElementById('prod-name').value = '';
+                document.getElementById('prod-desc').value = '';
+                document.getElementById('prod-price').value = '';
+                document.getElementById('prod-image').value = '';
+                loadProducts(); // Обновляем витрину
+            }
+        }
+
+        // Окно заказа
         function openModal(id, name) {
             document.getElementById('order-product-id').value = id;
             document.getElementById('modal-product-name').innerText = name;
             document.getElementById('orderModal').style.display = 'flex';
         }
-
         function closeModal() {
             document.getElementById('orderModal').style.display = 'none';
             document.getElementById('telegram-input').value = '';
@@ -123,35 +247,26 @@
             const productId = document.getElementById('order-product-id').value;
             const telegram = document.getElementById('telegram-input').value.trim();
             const note = document.getElementById('note-input').value.trim();
+            if (!telegram) return alert('Укажите Telegram или Email!');
 
-            if (!telegram) {
-                alert('Пожалуйста, укажите ваш Telegram или Email для связи.');
-                return;
-            }
-
-            const btn = document.querySelector('.btn-submit');
-            btn.innerText = 'Отправка...';
-            btn.disabled = true;
+            const btn = document.querySelector('#orderModal .btn-submit');
+            btn.innerText = 'Отправка...'; btn.disabled = true;
 
             const { error } = await supabaseClient.from('orders').insert({
-                product_id: parseInt(productId),
-                customer_telegram: telegram,
-                note: note
+                product_id: parseInt(productId), customer_telegram: telegram, note: note
             });
 
-            btn.innerText = 'Отправить';
-            btn.disabled = false;
-
+            btn.innerText = 'Отправить заказ'; btn.disabled = false;
             if (error) {
-                console.error(error);
-                alert('Ошибка при отправке: ' + error.message);
+                alert('Ошибка: ' + error.message);
             } else {
-                alert('Заявка отправлена! Я свяжусь с вами в Telegram.');
+                alert('Заявка отправлена! Я свяжусь с вами.');
                 closeModal();
             }
         }
 
-        loadProducts();
+        // Запуск
+        checkUser();
     </script>
 </body>
 </html>
